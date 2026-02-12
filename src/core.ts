@@ -9,7 +9,16 @@ import {
 	ENVIRONMENT,
 	CONTINUATION,
 } from "./types1";
-import { FUNCTION, INTEGER, SYMBOL, XFRAME } from "./types2";
+import {
+	BOOLEAN,
+	FUNCTION,
+	INTEGER,
+	NULL,
+	STRING,
+	SYMBOL,
+	UNDEFINED,
+	XFRAME,
+} from "./types2";
 
 // Helper for making functions
 
@@ -32,6 +41,10 @@ const table: Record<string, Value> = {
 	"environment-of": f(FRAME, (frame) => frame.value.environment),
 	"evaluand-of": f(FRAME, (frame) => frame.value.evaluand),
 	"succ": f(INTEGER, (v) => make(INTEGER, v.value + 1n)), // (successor)
+	"true": make(BOOLEAN, true),
+	"false": make(BOOLEAN, false),
+	"null": make(NULL, null),
+	"undefined": make(UNDEFINED, undefined),
 	"quote": make(XFRAME, (frame) => {
 		const { continuation, evaluand } = frame.value;
 		return continuation.value(evaluand);
@@ -69,6 +82,8 @@ export const defaultEnvironment: Environment = make(
 				return table[name];
 			} else if (/^\d+$/.test(name)) {
 				return make(INTEGER, BigInt(name));
+			} else if (/^".+"$/.test(name)) {
+				return make(STRING, name.slice(1, -1).replaceAll('\\"', '"'));
 			}
 		}
 		return make(ERROR, {
